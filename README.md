@@ -21,7 +21,7 @@ If the Mac says it cannot open it (this can happen after downloading from GitHub
 the folder and run `bash "Start Simulator (Mac).command"` once.
 
 The first start installs what it needs (internet needed once, about a minute). After that it works
-with no internet: office, plane, hotel. If that first setup is interrupted, just start it again. It needs Python 3.10 or newer ([python.org](https://www.python.org/downloads/)).
+with no internet: office, plane, hotel. If that first setup is interrupted, just start it again. It needs Python 3.11 or newer ([python.org](https://www.python.org/downloads/)).
 
 From a terminal instead: `pip install -r requirements.txt`, then
 `streamlit run app.py --server.address localhost` (keep `--server.address localhost` so only this computer can reach it).

@@ -9,6 +9,11 @@ showEmailPrompt = false
 [browser]
 gatherUsageStats = false
 
+[logger]
+# Also switches off Streamlit's "Help agents write better apps" popup, which covers the top of the page
+# on computers that have an AI coding tool. The start scripts show the address instead.
+hideWelcomeMessage = true
+
 [client]
 toolbarMode = "minimal"
 

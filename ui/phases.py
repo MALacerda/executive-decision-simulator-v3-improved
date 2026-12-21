@@ -39,7 +39,6 @@ def _section(title, lede=None):
 
 
 # ---------- 0. Overview ----------
-BOARD = [2.2, 1.5, 2.6, 1.8, 0.9, 0.9]
 
 
 def overview():
@@ -66,10 +65,10 @@ def overview():
     if w.has_company():
         html_block(f'<p class="lede">Company numbers in use: {esc(company_headline())}.</p>')
 
-    html_block('<div class="board-head" style="grid-template-columns:'
-               + ' '.join(f'{x}fr' for x in BOARD) + '">'
-               '<span>Area</span><span>Behind plan</span><span>Widest adverse gap</span>'
-               '<span>Conditions</span><span>Actions set</span><span></span></div>')
+    board = st.container(key='board')
+    with board:
+        html_block('<div class="board-head"><span>Area</span><span>Behind plan</span><span>Widest adverse gap</span>'
+                   '<span>Conditions</span><span>Actions set</span><span></span></div>')
     for r in rows:
         name = r['Area']
         signals = [m['signal'] for m in w.metric_rows(name)]
@@ -77,7 +76,7 @@ def overview():
         gate = (pill(f'Blocked by {len(blockers)} critical', 'blocked') if blockers
                 else pill(headline, gate_class(headline)))
         focus = r['Focus option']
-        c = st.container(key=key('boardrow', name)).columns(BOARD, vertical_alignment='center', gap='small')
+        c = board.container(key=key('boardrow', name)).columns(6, vertical_alignment='center', gap='small')
         c[0].markdown(f'<div class="area-name" title="{esc(AREAS[name]["question"])}" >{esc(name)}'
                       + ('' if r['Own'] else ' <span class="tag">Example</span>') + '</div>',
                       unsafe_allow_html=True)
@@ -87,7 +86,7 @@ def overview():
                       + (f'<br><small>Focus: {esc(focus)}</small>' if focus != '-' else '') + '</div>',
                       unsafe_allow_html=True)
         c[3].markdown(gate, unsafe_allow_html=True)
-        c[4].markdown(f'<div class="cell">{r["Open actions"]} of {len(w.open_conditions(name))}</div>',
+        c[4].markdown(f'<div class="cell"><span class="narrow-only">Actions set: </span>{r["Open actions"]} of {len(w.open_conditions(name))}</div>',
                       unsafe_allow_html=True)
         c[5].button('Open', key=key('open', name), width='stretch',
                     help=f'Work on {name}', on_click=lambda a=name: ws().open_area(a))
@@ -317,9 +316,9 @@ def act():
             'Action': c['action'], 'Owner': c['owner'], 'Due': c['due']} for c in open_c],
           {'Status': 'status', 'Action': 'action', 'Owner': 'owner', 'Due': 'due'},
           ids=[c['id'] for c in open_c], name='actions', dynamic=False, disabled=['Condition'],
-          column_config={'Condition': cc.TextColumn(width=_w(380, 200)),
+          column_config={'Condition': cc.TextColumn(width=_w(420, 200)),
                          'Status': cc.SelectboxColumn(options=STATUSES, width=_w(110, 98)),
-                         'Action': cc.TextColumn(width=_w(230, 150)),
+                         'Action': cc.TextColumn(width=_w(190, 150)),
                          'Owner': cc.TextColumn(width=_w(100, 80)), 'Due': cc.TextColumn(width=_w(90, 70))})
     html_block('<p class="lede" style="margin-top:.4rem">⚑ marks a critical condition.</p>')
 
@@ -366,7 +365,7 @@ def _example_notice():
     if not n:
         return
     c0, c1, c2 = st.columns([2.2, 1, 1], vertical_alignment='center')
-    c0.markdown(f'<p class="lede" style="margin:0">{n} of {total} rows in this area are still the starting '
+    c0.markdown(f'<p class="lede flush" style="margin:0">{n} of {total} rows in this area are still the starting '
                 'example, not your figures.</p>', unsafe_allow_html=True)
     c1.button('Remove them', key='ex_clear', width='stretch', on_click=_clear_examples,
               help='Your own rows stay')

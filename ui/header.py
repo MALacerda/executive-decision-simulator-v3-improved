@@ -7,11 +7,13 @@ from .style import esc, gate_class, html_block, usd
 
 
 def render_context_strip():
-    """A masthead on every screen; working screens add the ledger band."""
+    """The presentation box on the Overview; a masthead and the ledger band on working screens."""
     w = ws()
     if w.phase == OVERVIEW:
-        html_block('<div class="mast"><div><h1>Overview</h1><p>See the whole business. '
-                   'Pressure-test the decision before you commit.</p></div></div>')
+        html_block('<div class="hero"><div class="hero-eyebrow">Executive Decision Simulator</div>'
+                   '<h1>See the whole business.<br>Pressure-test the decision before you commit.</h1>'
+                   '<p class="hero-sub">Experience proposes. Reality tests. You decide. Walk through each business '
+                   'area below, surface what is blocked, and stress-test assumptions before taking action.</p></div>')
         return
     headline, _, blockers = w.condition_status()
     focus = w.selected_row()
@@ -43,9 +45,13 @@ def _toggle_pad():
 
 
 def render_phase_nav():
-    nav, pad = st.columns([4.2, 1], vertical_alignment='center')
+    row = st.container(key='navrow')
+    if ws().phase == OVERVIEW:  # the overview has its own pad above the board, so the steps get the full width
+        nav, pad = row, None
+    else:
+        nav, pad = row.columns([4.2, 1], vertical_alignment='center')
     nav.segmented_control('Phase', PHASES, key=bind('nav', ws().phase), on_change=_on_nav,
                           label_visibility='collapsed')
-    if ws().phase != OVERVIEW:  # the overview has its own pad under the board
+    if pad is not None:
         pad.button('Close scratch pad' if pad_open() else 'Scratch pad', key='pad_toggle', width='stretch',
                    icon=':material/edit_note:', on_click=_toggle_pad)

@@ -1,4 +1,8 @@
-streamlit>=1.60
-pandas>=2.0
-altair>=5.0
-openpyxl>=3.1
+# Exact versions on purpose: a new Streamlit, or a new part under it, can break the design or the fonts.
+# To update: change them here, run the tests, and look at every screen.
+streamlit==1.68.0
+starlette==1.11.2
+uvicorn==0.58.0
+pandas==3.1.2
+altair==6.4.0
+openpyxl>=3.1,<4

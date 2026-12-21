@@ -261,8 +261,8 @@ def test_first_start_never_waits_for_an_email_address():
 
 
 @pytest.mark.skipif(sys.platform == 'win32', reason='runs the Mac start script')
-@pytest.mark.parametrize('installed, runs_setup', [(False, True), (True, False)])
-def test_start_script_repairs_an_interrupted_setup(tmp_path, installed, runs_setup):
+@pytest.mark.parametrize('installed, online', [(False, True), (True, True), (True, False)])
+def test_start_script_installs_updates_and_still_starts_offline(tmp_path, installed, online):
     """A stand-in Python records what the script does; nothing is downloaded."""
     script = tmp_path / 'start.command'
     shutil.copy(ROOT / 'Start Simulator (Mac).command', script)
@@ -272,19 +272,24 @@ def test_start_script_repairs_an_interrupted_setup(tmp_path, installed, runs_set
     fake.write_text('#!/bin/bash\necho "$*" >> "$LOG"\n'
                     'case "$*" in\n'
                     '  "-m venv .venv") mkdir -p .venv/bin; cp "$0" .venv/bin/python;;\n'
+                    '  *"pip install -r"*) [ -n "$ONLINE" ];;\n'
                     '  *"import pandas"*) [ -n "$INSTALLED" ];;\nesac\n')
     fake.chmod(0o755)
     (tmp_path / '.venv' / 'bin').mkdir(parents=True)  # what a closed window leaves behind
     shutil.copy(fake, tmp_path / '.venv' / 'bin' / 'python')
     log = tmp_path / 'log.txt'
     env = {**os.environ, 'PATH': f"{fake.parent}{os.pathsep}{os.environ['PATH']}", 'LOG': str(log),
-           'INSTALLED': '1' if installed else ''}
+           'INSTALLED': '1' if installed else '', 'ONLINE': '1' if online else ''}
     subprocess.run(['bash', str(script)], env=env, check=True, timeout=30)
     first = log.read_text()
-    assert ('pip install -r requirements.txt' in first) == runs_setup and 'streamlit run app.py' in first
+    # an older install is updated, never just marked as up to date; without internet it starts as it is
+    assert 'pip install -r requirements.txt' in first and 'streamlit run app.py' in first
     log.unlink()
     subprocess.run(['bash', str(script)], env=env, check=True, timeout=30)
-    assert 'pip install' not in log.read_text()  # set up once, then it starts offline
+    assert ('pip install' in log.read_text()) == (not online)  # set up once; an unfinished update is tried again
+    if not online:
+        assert '-m venv' not in log.read_text()  # the working install is kept
+        return
     (tmp_path / 'requirements.txt').write_text('newpackage\n')
     env['INSTALLED'] = ''
     subprocess.run(['bash', str(script)], env=env, check=True, timeout=30)
@@ -489,3 +494,9 @@ def test_an_optimist_sees_what_the_benefit_would_take():
     assert 'sales went' not in ' '.join(t for t, _ in ws.sense())
     ws.set_company_own('Sales', 5000)  # selling below cost: more sales would not help, so nothing is claimed
     assert 'extra sales' not in ' '.join(t for t, _ in ws.sense())
+
+
+def test_versions_that_can_break_the_design_are_pinned():
+    lines = (ROOT / 'requirements.txt').read_text().splitlines()
+    for name in ('streamlit', 'starlette', 'uvicorn', 'pandas', 'altair'):
+        assert any(line.startswith(f'{name}==') for line in lines), name
