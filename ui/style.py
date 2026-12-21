@@ -25,12 +25,17 @@ SANS = "'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 
 CSS = f"""
 <style>
+/* Text classes are written '.stMarkdown p.name': Streamlit styles paragraphs itself, and a single class loses to it. */
 :root {{ --ink:{INK}; --text:{TEXT}; --muted:{MUTED}; --rule:{RULE}; --paper:{PAPER};
         --adverse:{ADVERSE}; --favourable:{FAVOURABLE}; --open:{OPEN}; }}
 
 .block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1380px; }}
+/* layouts below adapt to the width of the page area, not the window: the sidebar can be open or closed */
+[data-testid="stMain"] {{ container: page / inline-size; }}
+@container page (max-width: 1000px) {{ .block-container {{ padding-left: 2rem; padding-right: 2rem; }} }}
 [data-testid="stSidebar"] {{ border-right: 1px solid var(--rule); }}
 [data-testid="stSidebarContent"] {{ padding-top: .4rem; }}
+[data-testid="stSidebar"] hr {{ margin: .4rem 0; }}
 
 /* figures line up in columns everywhere */
 body, .stApp {{ font-variant-numeric: tabular-nums; }}
@@ -38,13 +43,14 @@ h1, h2, h3, h4 {{ letter-spacing: -0.01em; }}
 [data-testid="stHeadingWithActionElements"] a {{ display: none; }}
 
 /* ---------- sidebar identity ---------- */
-.brand {{ font-family: {SERIF}; font-size: 1.32rem; font-weight: 600; color: var(--ink);
+.stMarkdown p.brand {{ font-family: {SERIF}; font-size: 1.32rem; font-weight: 600; color: var(--ink);
           line-height: 1.2; margin: 0 0 .25rem; }}
-.motto {{ font-family: {SERIF}; font-style: italic; color: var(--muted); font-size: .92rem;
+.stMarkdown p.motto {{ font-family: {SERIF}; font-style: italic; color: var(--muted); font-size: .92rem;
           line-height: 1.45; margin: 0 0 .4rem; }}
-.side-q {{ color: var(--muted); font-size: .86rem; line-height: 1.45; margin: -.2rem 0 .6rem; }}
-.saved {{ color: var(--muted); font-size: .8rem; display: flex; align-items: center; gap: .4rem; }}
+.stMarkdown p.side-q {{ color: var(--muted); font-size: .86rem; line-height: 1.45; margin: -.2rem 0 .6rem; }}
+.stMarkdown p.saved {{ color: var(--muted); font-size: .8rem; display: flex; align-items: center; gap: .4rem; }}
 .saved i {{ width: .5rem; height: .5rem; border-radius: 50%; background: var(--favourable); display: inline-block; }}
+.saved i {{ flex: none; }}
 .saved.warn i {{ background: var(--open); }}
 
 /* ---------- masthead ---------- */
@@ -71,13 +77,13 @@ h1, h2, h3, h4 {{ letter-spacing: -0.01em; }}
 /* the situation sentence that opens each screen */
 .stMarkdown .situation, .situation {{ font-family: {SERIF}; font-size: 1.42rem; line-height: 1.38; color: var(--text);
               margin: .3rem 0 .9rem; max-width: 46rem; font-weight: 400; }}
-.situation + .lede {{ margin-top: -.55rem; }}
+.stMarkdown .situation + p.lede {{ margin-top: -.55rem; }}
 .situation strong {{ font-weight: 600; color: var(--ink); }}
 .situation .red {{ color: var(--adverse); font-weight: 600; }}
-.lede {{ color: var(--muted); font-size: .9rem; margin: 0 0 1rem; max-width: 46rem; line-height: 1.5; }}
-.section {{ font-family: {SERIF}; font-weight: 600; font-size: 1.08rem; color: var(--ink);
-            margin: 1.4rem 0 .15rem; }}
-.section + .lede {{ margin-bottom: .6rem; }}
+.stMarkdown p.lede {{ color: var(--muted); font-size: .9rem; margin: 0 0 1rem; max-width: 46rem; line-height: 1.5; }}
+.stMarkdown p.section {{ font-family: {SERIF}; font-weight: 600; font-size: 1.08rem; color: var(--ink);
+            margin: .5rem 0 .15rem; }}
+.stMarkdown p.section + p.lede {{ margin-bottom: .6rem; }}
 
 /* ---------- status marks ---------- */
 .pill {{ display: inline-block; font-size: .8rem; font-weight: 500; padding: .12rem .55rem;
@@ -107,16 +113,51 @@ h1, h2, h3, h4 {{ letter-spacing: -0.01em; }}
 .gate li.red {{ color: var(--adverse); }}
 
 /* ---------- overview board ---------- */
-.board-head {{ display: grid; color: var(--muted); font-size: .8rem; padding: 0 0 .4rem;
-               border-bottom: 1px solid var(--ink); }}
+/* header and rows share one grid, so they always line up */
+.board-head, [class*="st-key-boardrow"] [data-testid="stHorizontalBlock"] {{
+    display: grid; grid-template-columns: 3fr 1.35fr 2.65fr 1.6fr .8fr .8fr; gap: 0 1rem; align-items: center; }}
+.board-head {{ color: var(--muted); font-size: .8rem; padding: 0 0 .4rem; border-bottom: 1px solid var(--ink); }}
+[class*="st-key-boardrow"] [data-testid="stColumn"] {{ width: auto; min-width: 0; }}
+/* Streamlit pulls text blocks up by 1rem to cancel a paragraph margin; the board has none, so its rows collapsed */
+[data-testid="stMarkdownContainer"]:has(> .board-head),
+[data-testid="stMarkdownContainer"]:has(> .flush),
+[class*="st-key-boardrow"] .stMarkdown [data-testid="stMarkdownContainer"] {{ margin-bottom: 0; }}
+[class*="st-key-boardrow"] .stMarkdown p {{ margin: 0; line-height: 1; }}
+.narrow-only {{ display: none; }}
 .area-name {{ font-family: {SERIF}; font-weight: 600; font-size: 1.05rem; color: var(--ink); line-height: 1.25; }}
 .area-q {{ color: var(--muted); font-size: .8rem; line-height: 1.35; margin-top: .1rem; }}
 .cell {{ font-size: .92rem; line-height: 1.35; color: var(--text); }}
 .cell small {{ color: var(--muted); }}
 .nowrap {{ white-space: nowrap; }}
 .row-rule {{ border: 0; border-top: 1px solid var(--rule); margin: .15rem 0 .2rem; }}
-[class*="st-key-boardrow"] {{ border-bottom: 1px solid var(--rule); padding: .55rem 0; margin-top: -1rem; }}
-[class*="st-key-boardrow"]:first-of-type {{ margin-top: -.6rem; }}
+[class*="st-key-boardrow"] {{ border-bottom: 1px solid var(--rule); padding: .6rem 0; }}
+.st-key-board {{ gap: 0; }}
+/* narrow page: each area becomes a small block instead of six squeezed columns */
+@container page (max-width: 900px) {{
+  .board-head {{ display: none; }}
+  .st-key-board {{ border-top: 1px solid var(--ink); }}
+  [class*="st-key-boardrow"] [data-testid="stHorizontalBlock"] {{
+      grid-template-columns: minmax(8.5rem, 1fr) minmax(0, 1.6fr) 5.5rem; gap: .4rem 1rem; }}
+  [class*="st-key-boardrow"] [data-testid="stColumn"]:nth-child(1) {{ grid-area: 1 / 1 / 2 / 3; }}
+  [class*="st-key-boardrow"] [data-testid="stColumn"]:nth-child(6) {{ grid-area: 1 / 3 / 2 / 4; }}
+  [class*="st-key-boardrow"] [data-testid="stColumn"]:nth-child(2) {{ grid-area: 2 / 1 / 3 / 2; }}
+  [class*="st-key-boardrow"] [data-testid="stColumn"]:nth-child(3) {{ grid-area: 2 / 2 / 3 / 4; }}
+  [class*="st-key-boardrow"] [data-testid="stColumn"]:nth-child(4) {{ grid-area: 3 / 1 / 4 / 2; }}
+  [class*="st-key-boardrow"] [data-testid="stColumn"]:nth-child(5) {{ grid-area: 3 / 2 / 4 / 4; }}
+  .narrow-only {{ display: inline; }}
+  .ledger {{ grid-template-columns: 1fr 1fr; }}
+  .ledger > div:nth-child(3) {{ border-left: 0; }}
+  .ledger > div:nth-child(n+3) {{ border-top: 1px solid var(--rule); }}
+}}
+
+/* ---------- steps: always all in view ---------- */
+.st-key-navrow [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap; }}
+.st-key-navrow [data-testid="stColumn"] {{ min-width: 0; flex: 1 1 auto; }}
+.st-key-navrow [data-testid="stColumn"]:last-child {{ flex: 0 0 11rem; }}
+@container page (max-width: 780px) {{
+  .st-key-navrow [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; }}
+  .st-key-navrow [data-testid="stColumn"]:nth-child(n) {{ flex: 1 1 100%; width: 100%; }}
+}}
 
 /* small tag: this is example data */
 .tag {{ font-family: {SANS}; font-size: .7rem; font-weight: 500; color: var(--muted); border: 1px solid var(--rule);
@@ -144,8 +185,8 @@ h1, h2, h3, h4 {{ letter-spacing: -0.01em; }}
 [data-testid="stSidebar"] [data-testid="stTextArea"] textarea {{ background: var(--paper); }}
 
 /* scratch pad sits on paper, like a notepad beside the file */
-.pad-title {{ font-family: {SERIF}; font-weight: 600; font-size: 1.15rem; color: var(--ink); margin: 0; }}
-.pad-sub {{ color: var(--muted); font-size: .84rem; margin: .15rem 0 .6rem; line-height: 1.45; }}
+.stMarkdown p.pad-title {{ font-family: {SERIF}; font-weight: 600; font-size: 1.15rem; color: var(--ink); margin: 0; }}
+.stMarkdown p.pad-sub {{ color: var(--muted); font-size: .84rem; margin: .15rem 0 .6rem; line-height: 1.45; }}
 
 /* the brief on screen: a sheet of paper inside the dialog */
 .sheet {{ background: #fff; border: 1px solid var(--rule); padding: 1.6rem 1.8rem; border-radius: 2px; }}
