@@ -4,8 +4,8 @@ Version 3.0
 
 A simple, deterministic tool for CEOs and directors to see what is happening in the business,
 understand why results did or did not materialize, test alternatives, reality-check them with
-clients, suppliers, banks and staff, understand the costs, and plan the changes, all in a
-brief that takes under 3 minutes to read.
+clients, suppliers, banks, staff, understand the costs, and plan the changes, all in a
+brief designed to be read in about 3 minutes. The app warns you when it runs longer.
 
 Every screen opens with one sentence that states the situation in figures, and the brief is a
 typeset document of one or two pages you can print or save as PDF.
@@ -107,6 +107,16 @@ The area brief marks them too.
 examples out.
 
 ## For whoever maintains it
+
+## Known limitations
+
+- **Not yet tested with executives.** The automated tests check that the calculations and screens
+  work as intended. They do not show that the method leads to better decisions.
+- **"Widest gap" compares percentages.** A measure with a plan of zero has no percentage, so it ranks
+  last however large its gap is. In the Finance example this affects "FX impact on margin". The measure
+  still appears in the table and the brief, marked Adverse.
+- **Reading time is an estimate**, based on 200 words a minute. Long notes can take a brief past
+  3 minutes.
 
 | File | Holds | Change it when… |
 |---|---|---|
