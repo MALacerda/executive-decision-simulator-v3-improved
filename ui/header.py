@@ -1,0 +1,51 @@
+import streamlit as st
+
+from simulator.catalog import AREAS, OVERVIEW, PHASES
+
+from .state import bind, pad_open, value, ws
+from .style import esc, gate_class, html_block, usd
+
+
+def render_context_strip():
+    """A masthead on every screen; working screens add the ledger band."""
+    w = ws()
+    if w.phase == OVERVIEW:
+        html_block('<div class="mast"><div><h1>Overview</h1><p>See the whole business. '
+                   'Pressure-test the decision before you commit.</p></div></div>')
+        return
+    headline, _, blockers = w.condition_status()
+    focus = w.selected_row()
+    known, low, high, qual = w.cost_summary()
+    a = w.work
+    if blockers:
+        cond = f'Blocked by {len(blockers)} critical condition' + ('s' if len(blockers) > 1 else '')
+    else:
+        cond = headline
+    cost = f'{usd(known)} known, {usd(low)}–{usd(high)} estimated'
+    stress = f'{a.benefit_factor:.0%} and {a.downside_factor:.0%}'
+    html_block(
+        f'<div class="mast"><div><h1>{esc(w.area)}</h1><p>{esc(AREAS[w.area]["question"])}</p></div></div>'
+        f'<div class="ledger">'
+        f'<div><small>Focus option</small><b>{esc(focus["Option"]) if focus else "Comparing all"}</b></div>'
+        f'<div class="is-{gate_class(headline)}"><small>Conditions</small><b>{esc(cond)}</b></div>'
+        f'<div><small>Cost exposure</small><b>{cost}</b></div>'
+        f'<div><small>Stress test: benefit, downside</small><b>{stress}</b></div>'
+        f'</div>')
+
+
+def _on_nav():
+    if value('nav'):  # clicking the active phase again deselects it; ignore that
+        ws().go_to_phase(value('nav'))
+
+
+def _toggle_pad():
+    st.session_state.pad_open = not pad_open()
+
+
+def render_phase_nav():
+    nav, pad = st.columns([4.2, 1], vertical_alignment='center')
+    nav.segmented_control('Phase', PHASES, key=bind('nav', ws().phase), on_change=_on_nav,
+                          label_visibility='collapsed')
+    if ws().phase != OVERVIEW:  # the overview has its own pad under the board
+        pad.button('Close scratch pad' if pad_open() else 'Scratch pad', key='pad_toggle', width='stretch',
+                   icon=':material/edit_note:', on_click=_toggle_pad)

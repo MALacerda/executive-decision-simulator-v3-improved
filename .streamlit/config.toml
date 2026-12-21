@@ -1,0 +1,72 @@
+[server]
+# No address here on purpose, so the same files also run on Streamlit Community Cloud.
+# On a laptop, the start scripts add --server.address localhost: only this computer can reach it.
+port = 8501
+enableStaticServing = true
+# Without this, the very first start waits for an email address and the browser never opens.
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1B2A4A"
+backgroundColor = "#F1F3F6"
+secondaryBackgroundColor = "#E7EBF1"
+textColor = "#1B2333"
+linkColor = "#1B2A4A"
+borderColor = "#D6DBE3"
+showWidgetBorder = true
+baseRadius = "4px"
+baseFontSize = 15
+font = "IBM Plex Sans, sans-serif"
+headingFont = "IBM Plex Serif, serif"
+redColor = "#A8322D"
+greenColor = "#2F6E4F"
+orangeColor = "#9A6A12"
+blueColor = "#1B2A4A"
+dataframeHeaderBackgroundColor = "#F4F6F9"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F3F6"
+borderColor = "#D6DBE3"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-400-italic.woff2"
+weight = 400
+style = "italic"
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-500-normal.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-600-normal.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "IBM Plex Serif"
+url = "app/static/fonts/ibm-plex-serif-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "IBM Plex Serif"
+url = "app/static/fonts/ibm-plex-serif-latin-400-italic.woff2"
+weight = 400
+style = "italic"
+[[theme.fontFaces]]
+family = "IBM Plex Serif"
+url = "app/static/fonts/ibm-plex-serif-latin-500-normal.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "IBM Plex Serif"
+url = "app/static/fonts/ibm-plex-serif-latin-600-normal.woff2"
+weight = 600

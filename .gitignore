@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Never commit real work or secrets
+autosave*.json
+decision_workspace*.json
+.streamlit/secrets.toml
+
+# OS clutter
+.DS_Store
+Thumbs.db
+
+# Keep the bundled fonts
+!static/fonts/*.woff2
+
+.env
+.env.*
+!.env.example
